@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLazyQuery, useMutation, useQuery } from '@apollo/client/react'
+import { apiUrl } from '@/lib/api-url'
 import {
   ArchiveDownloadUrlQueryDoc,
   ArchiveEntriesQueryDoc,
@@ -72,11 +73,11 @@ export function useArchiveDownload() {
   const [exec, state] = useLazyQuery(ArchiveDownloadUrlQueryDoc, { fetchPolicy: 'network-only' })
   return {
     isPending: state.loading,
-    mutateAsync: async (id: string) => {
-      const res = await exec({ variables: { id } })
+    mutateAsync: async (id: string, opts: { inline?: boolean } = {}) => {
+      const res = await exec({ variables: { id, inline: opts.inline ?? false } })
       const url = res.data?.archiveDownloadUrl.url
       if (!url) throw new Error('No download URL returned')
-      return url
+      return apiUrl(url)
     },
   }
 }

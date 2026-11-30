@@ -8,6 +8,8 @@
  */
 
 import { useMemo, useState } from 'react'
+import { openDocumentFile } from '@/lib/documents/file-link'
+import { toast } from 'sonner'
 import { useCan } from '@/lib/access'
 import Link from 'next/link'
 import {
@@ -192,7 +194,18 @@ export function DocumentsList({
 }
 
 function docHref(d: Document): string {
-  return d.file_url ? d.file_url : `/documents/${d.id}`
+  return `/documents/${d.id}`
+}
+
+/** Open an uploaded file through a fresh link, with progress toasts. */
+function openFile(e: React.MouseEvent, doc: Document) {
+  e.preventDefault()
+  const pending = toast.loading('Opening file...')
+  openDocumentFile(doc.id)
+    .then(() => toast.dismiss(pending))
+    .catch((err: unknown) =>
+      toast.error(err instanceof Error ? err.message : 'Could not open the file.', { id: pending }),
+    )
 }
 
 function RecentCard({ doc }: { doc: Document }) {
@@ -237,8 +250,7 @@ function DocumentRow({
       <TableCell className="max-w-0 pl-4">
         <Link
           href={docHref(doc)}
-          target={isFile ? '_blank' : undefined}
-          rel={isFile ? 'noopener noreferrer' : undefined}
+          onClick={isFile ? (e) => openFile(e, doc) : undefined}
           className="flex min-w-0 items-center gap-2.5"
         >
           <span

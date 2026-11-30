@@ -89,8 +89,8 @@ export const ArchiveEntryQueryDoc = graphql(/* GraphQL */ `
 `)
 
 export const ArchiveDownloadUrlQueryDoc = graphql(/* GraphQL */ `
-  query ArchiveDownloadUrl($id: ID!) {
-    archiveDownloadUrl(id: $id) {
+  query ArchiveDownloadUrl($id: ID!, $inline: Boolean) {
+    archiveDownloadUrl(id: $id, inline: $inline) {
       url
     }
   }

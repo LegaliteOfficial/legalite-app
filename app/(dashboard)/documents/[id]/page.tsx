@@ -6,9 +6,10 @@
  */
 
 import { use } from 'react'
+import { OpenFileButton } from '../_components/OpenFileButton'
 import Link from 'next/link'
 import { RequirePermission } from '@/components/shared/RequirePermission'
-import { ArrowLeft, ArrowSquareOut, FileX } from '@phosphor-icons/react'
+import { ArrowLeft, FileX } from '@phosphor-icons/react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDocument } from '@/hooks/use-documents'
 import { Studio } from '../_components/studio/Studio'
@@ -55,15 +56,7 @@ function DocumentStudioPageInner({ params }: { params: Promise<{ id: string }> }
         title={doc.title}
         body="This is an uploaded file, so it opens in its own viewer rather than the drafting studio."
         action={
-          <a
-            href={doc.file_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-medium"
-            style={{ color: 'var(--gold-dark)' }}
-          >
-            Open file <ArrowSquareOut size={13} />
-          </a>
+          <OpenFileButton id={doc.id} />
         }
       />
     )

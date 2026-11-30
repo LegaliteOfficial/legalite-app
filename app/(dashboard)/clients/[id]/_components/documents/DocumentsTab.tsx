@@ -61,6 +61,8 @@ import type { Case, Document, DocumentFolder } from '@/types'
 import { GhostDialogBtn, PrimaryDialogBtn } from '../DialogButtons'
 import { PagerBtn } from '../PagerBtn'
 import { sanitizeHtml } from '@/lib/security/sanitize-html'
+import { useAsyncResource } from '@/hooks/use-async-resource'
+import { documentFileLink, openDocumentFile } from '@/lib/documents/file-link'
 
 // ── Documents tab ──────────────────────────────────────────────────────
 
@@ -1981,22 +1983,20 @@ function DocumentRow({
 }
 
 /**
- * Download a document. Uploaded files (Cloudinary-backed) open their real
- * asset; editor-authored drafts have no binary, so we materialise the
+ * Download a document. Uploaded files are fetched through a fresh,
+ * short-lived link from the API (they are encrypted at rest); editor-authored drafts have no binary, so we materialise the
  * `content` HTML into a self-contained .html file via an object URL with a
  * self-describing metadata header.
  */
 function downloadDocument(doc: Document) {
-  // Real uploaded file → hand the browser the stored asset directly.
+  // Real uploaded file: the API serves it as a download.
   if (doc.file_url) {
-    const a = document.createElement('a')
-    a.href = doc.file_url
-    a.target = '_blank'
-    a.rel = 'noopener'
-    a.download = doc.title
-    document.body.appendChild(a)
-    a.click()
-    a.remove()
+    const pending = toast.loading('Preparing download...')
+    openDocumentFile(doc.id, false)
+      .then(() => toast.success('Download started.', { id: pending }))
+      .catch((err: unknown) =>
+        toast.error(err instanceof Error ? err.message : 'Download failed.', { id: pending }),
+      )
     return
   }
 
@@ -2204,21 +2204,38 @@ function DocumentPreviewDialog({
 }
 
 /**
- * Renders the stored Cloudinary asset inside the preview dialog: images
- * inline, PDFs in an embedded frame, and anything else (raw .docx/.zip/…)
- * as a download card since the browser can't render it directly.
+ * Renders the stored file inside the preview dialog: images inline, PDFs in
+ * an embedded frame, and anything else (.docx, .zip and so on) as a download
+ * card since the browser can't render it directly. The link is fetched when
+ * the preview opens, because links expire after a few minutes.
  */
 function DocumentFilePreview({ doc }: { doc: Document }) {
   const mime = doc.file_mime_type ?? ''
   const isImage = mime.startsWith('image/')
   const isPdf = mime === 'application/pdf'
+  const { value: src, error, loading } = useAsyncResource<string>(
+    isImage || isPdf ? doc.id : null,
+    () => documentFileLink(doc.id, true),
+    (e) => (e instanceof Error ? e.message : 'Preview failed.'),
+  )
+
+  if ((isImage || isPdf) && (loading || error || !src)) {
+    return (
+      <div
+        className="flex items-center justify-center py-10 rounded-lg border text-[13px]"
+        style={{ borderColor: 'var(--border-soft)', color: 'var(--text-muted)' }}
+      >
+        {error ?? 'Loading preview...'}
+      </div>
+    )
+  }
 
   if (isImage) {
     return (
       <div className="flex justify-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={doc.file_url ?? ''}
+          src={src ?? ''}
           alt={doc.title}
           className="max-h-[52vh] w-auto rounded-lg border"
           style={{ borderColor: 'var(--border-soft)' }}
@@ -2230,7 +2247,7 @@ function DocumentFilePreview({ doc }: { doc: Document }) {
   if (isPdf) {
     return (
       <iframe
-        src={doc.file_url ?? ''}
+        src={src ?? ''}
         title={doc.title}
         className="w-full rounded-lg border"
         style={{ height: '52vh', borderColor: 'var(--border-soft)' }}

@@ -76,15 +76,13 @@ export const DeleteDocumentPermanentMutationDoc = graphql(/* GraphQL */ `
 
 // ── File uploads (Cloudinary, signed direct upload) ─────────────────────────
 
-export const SignDocumentUploadMutationDoc = graphql(/* GraphQL */ `
-  mutation SignDocumentUpload {
-    signDocumentUpload {
-      cloud_name
-      api_key
-      timestamp
-      signature
-      folder
-      resource_type
+// Files upload to POST /api/files/documents (lib/file-upload.ts). Opening
+// one asks for a short-lived link each time, so a stale list never holds a
+// working link.
+export const DocumentFileUrlQueryDoc = graphql(/* GraphQL */ `
+  query DocumentFileUrl($id: ID!, $inline: Boolean) {
+    documentFileUrl(id: $id, inline: $inline) {
+      url
     }
   }
 `)
