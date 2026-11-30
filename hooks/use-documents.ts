@@ -1,4 +1,5 @@
-import { useMutation, useQuery } from '@apollo/client/react'
+import { useState } from 'react'
+import { useLazyQuery, useMutation, useQuery } from '@apollo/client/react'
 import {
   AddDocumentCommentMutationDoc,
   CreateDocumentFolderMutationDoc,
@@ -8,16 +9,17 @@ import {
   DeleteDocumentMutationDoc,
   DeleteDocumentPermanentMutationDoc,
   DocumentCommentsQueryDoc,
+  DocumentFileUrlQueryDoc,
   DocumentFoldersQueryDoc,
   DocumentQueryDoc,
   DocumentsQueryDoc,
   LinkDocumentsToCaseMutationDoc,
   RestoreDocumentMutationDoc,
-  SignDocumentUploadMutationDoc,
   UpdateDocumentFolderMutationDoc,
   UpdateDocumentMutationDoc,
 } from '@/lib/graphql/documents'
-import { uploadToCloudinary } from '@/lib/cloudinary'
+import { apiUrl } from '@/lib/api-url'
+import { uploadFile as sendFile } from '@/lib/file-upload'
 import type {
   DocumentCommentFormData,
   DocumentFolderFormData,
@@ -202,23 +204,72 @@ export function useDeleteDocumentPermanent() {
   }
 }
 
-// ── File uploads (Cloudinary) ───────────────────────────────────────────────
+// ── Document files ─────────────────────────────────────────────────────────
+
+/** What a document upload returns, ready to pass to createDocument. */
+export interface UploadedAsset {
+  file_url: string
+  file_public_id?: string
+  file_thumbnail_url?: string
+  file_mime_type: string
+  file_size: number
+}
 
 /**
- * Returns an `uploadFile(file)` that performs a signed, direct browser→
- * Cloudinary upload and resolves to the stored asset's metadata. The backend
- * only ever sees the resulting URLs (via createDocument) — the bytes never
- * transit our server.
+ * Returns an `uploadFile(file)` that sends the file to the API, which
+ * encrypts it with the firm's key and stores it in a private bucket. The
+ * result is a storage reference (not a link) for createDocument. No
+ * thumbnail is made: the server never renders client files.
  */
 export function useUploadDocumentFile() {
-  const [sign, state] = useMutation(SignDocumentUploadMutationDoc)
-  const uploadFile = async (file: File) => {
-    const res = await sign()
-    const sig = res.data?.signDocumentUpload
-    if (!sig) throw new Error('Could not authorise the upload.')
-    return uploadToCloudinary(file, sig)
+  const [isPending, setIsPending] = useState(false)
+  const uploadFile = async (file: File): Promise<UploadedAsset> => {
+    if (DEV_BYPASS) {
+      throw new Error('File uploads are disabled in dev bypass mode.')
+    }
+    setIsPending(true)
+    try {
+      const res = await sendFile<{
+        file_url: string
+        file_mime_type: string | null
+        file_size: number
+      }>('documents', file)
+      return {
+        file_url: res.file_url,
+        file_mime_type: res.file_mime_type ?? file.type ?? '',
+        file_size: res.file_size,
+      }
+    } finally {
+      setIsPending(false)
+    }
   }
-  return { uploadFile, isPending: state.loading }
+  return { uploadFile, isPending }
+}
+
+/**
+ * Short-lived links to a document's file, fetched when needed. `inline`
+ * asks for a link a browser tab or iframe can show (PDFs and images).
+ */
+export function useDocumentFileUrl() {
+  const [exec, state] = useLazyQuery(DocumentFileUrlQueryDoc, { fetchPolicy: 'network-only' })
+  const getUrl = async (id: string, opts: { inline?: boolean } = {}): Promise<string> => {
+    const res = await exec({ variables: { id, inline: opts.inline ?? false } })
+    const url = res.data?.documentFileUrl.url
+    if (!url) throw new Error('Could not open the file. Please try again.')
+    return apiUrl(url)
+  }
+  return {
+    getUrl,
+    isPending: state.loading,
+    /** Open the file in a new tab (inline when the type allows). */
+    open: async (id: string) => {
+      window.open(await getUrl(id, { inline: true }), '_blank', 'noopener,noreferrer')
+    },
+    /** Download the file. */
+    download: async (id: string) => {
+      window.open(await getUrl(id), '_blank', 'noopener,noreferrer')
+    },
+  }
 }
 
 // ── Folders ────────────────────────────────────────────────────────────────

@@ -19,6 +19,7 @@
  */
 
 import { useMemo, useRef, useState, type DragEvent } from 'react'
+import { openDocumentFile } from '@/lib/documents/file-link'
 import { useRouter } from 'next/navigation'
 import {
   CaretDown,
@@ -642,14 +643,27 @@ function useDocumentActions() {
   const firm = useLetterheadFirm()
   const [busyId, setBusyId] = useState<string | null>(null)
 
+  // Uploaded files are encrypted at rest; each open asks the API for a
+  // fresh short-lived link.
+  const openFile = async (d: Document, inline: boolean) => {
+    setBusyId(d.id)
+    try {
+      await openDocumentFile(d.id, inline)
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not open the file.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
   const open = (d: Document) => {
-    if (d.file_url) window.open(d.file_url, '_blank', 'noopener,noreferrer')
+    if (d.file_url) void openFile(d, true)
     else router.push(`/documents/${d.id}`)
   }
 
   const download = async (d: Document) => {
     if (d.file_url) {
-      window.open(d.file_url, '_blank', 'noopener,noreferrer')
+      await openFile(d, false)
       return
     }
     if (!d.content?.trim()) {

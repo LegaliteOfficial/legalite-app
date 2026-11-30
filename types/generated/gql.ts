@@ -46,7 +46,7 @@ type Documents = {
     "\n  mutation DeleteAiConversation($id: ID!) {\n    deleteAiConversation(id: $id)\n  }\n": typeof types.DeleteAiConversationDocument,
     "\n  query ArchiveEntries($search: String, $documentType: String, $limit: Int) {\n    archiveEntries(search: $search, documentType: $documentType, limit: $limit) {\n      id\n      title\n      status\n      error\n      document_type\n      summary\n      court\n      suit_number\n      document_date\n      tags\n      legibility\n      completeness\n      verification_notes\n      file_name\n      file_type\n      file_size\n      page_count\n      word_count\n      case_id\n      case_title\n      uploaded_by\n      uploaded_by_name\n      source_category\n      created_at\n      processed_at\n    }\n  }\n": typeof types.ArchiveEntriesDocument,
     "\n  query ArchiveEntry($id: ID!) {\n    archiveEntry(id: $id) {\n      id\n      title\n      status\n      error\n      document_type\n      summary\n      key_points\n      court\n      suit_number\n      document_date\n      legal_references\n      tags\n      is_legal_document\n      legibility\n      completeness\n      verification_notes\n      confidence\n      content\n      page_count\n      word_count\n      extraction_method\n      warnings\n      file_name\n      file_type\n      file_size\n      case_id\n      case_title\n      uploaded_by\n      uploaded_by_name\n      created_at\n      processed_at\n      parties {\n        name\n        role\n      }\n      key_dates {\n        date\n        description\n      }\n      amounts {\n        amount\n        description\n      }\n    }\n  }\n": typeof types.ArchiveEntryDocument,
-    "\n  query ArchiveDownloadUrl($id: ID!) {\n    archiveDownloadUrl(id: $id) {\n      url\n    }\n  }\n": typeof types.ArchiveDownloadUrlDocument,
+    "\n  query ArchiveDownloadUrl($id: ID!, $inline: Boolean) {\n    archiveDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": typeof types.ArchiveDownloadUrlDocument,
     "\n  mutation ReprocessArchiveEntry($id: ID!) {\n    reprocessArchiveEntry(id: $id) {\n      id\n      status\n      error\n    }\n  }\n": typeof types.ReprocessArchiveEntryDocument,
     "\n  mutation UpdateArchiveEntry($id: ID!, $input: UpdateArchiveEntryInput!) {\n    updateArchiveEntry(id: $id, input: $input) {\n      id\n      title\n      document_type\n      summary\n      tags\n      case_id\n      case_title\n    }\n  }\n": typeof types.UpdateArchiveEntryDocument,
     "\n  mutation DeleteArchiveEntry($id: ID!) {\n    deleteArchiveEntry(id: $id)\n  }\n": typeof types.DeleteArchiveEntryDocument,
@@ -55,9 +55,7 @@ type Documents = {
     "\n  query CaseAssignments($case_id: ID!) {\n    caseAssignments(case_id: $case_id) {\n      id\n      case_id\n      member_id\n      assignment_role\n      name\n      professional_title\n      avatar_url\n    }\n  }\n": typeof types.CaseAssignmentsDocument,
     "\n  mutation SetCaseAssignments($input: SetCaseAssignmentsInput!) {\n    setCaseAssignments(input: $input) {\n      id\n      case_id\n      member_id\n      assignment_role\n      name\n      professional_title\n      avatar_url\n    }\n  }\n": typeof types.SetCaseAssignmentsDocument,
     "\n  query Attachments($entity_type: String!, $entity_id: ID!) {\n    attachments(entity_type: $entity_type, entity_id: $entity_id) {\n      ...AttachmentFields\n    }\n  }\n": typeof types.AttachmentsDocument,
-    "\n  query AttachmentDownloadUrl($id: ID!) {\n    attachmentDownloadUrl(id: $id) {\n      url\n    }\n  }\n": typeof types.AttachmentDownloadUrlDocument,
-    "\n  mutation CreateAttachmentUploadUrl($input: CreateAttachmentUploadUrlInput!) {\n    createAttachmentUploadUrl(input: $input) {\n      path\n      token\n      signed_url\n    }\n  }\n": typeof types.CreateAttachmentUploadUrlDocument,
-    "\n  mutation CreateAttachment($input: CreateAttachmentInput!) {\n    createAttachment(input: $input) {\n      ...AttachmentFields\n    }\n  }\n": typeof types.CreateAttachmentDocument,
+    "\n  query AttachmentDownloadUrl($id: ID!, $inline: Boolean) {\n    attachmentDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": typeof types.AttachmentDownloadUrlDocument,
     "\n  mutation DeleteAttachment($id: ID!) {\n    deleteAttachment(id: $id)\n  }\n": typeof types.DeleteAttachmentDocument,
     "\n  query AttentionFeed($input: AttentionFeedInput) {\n    attentionFeed(input: $input) {\n      horizon_days\n      generated_at\n      items {\n        key\n        id\n        kind\n        title\n        context\n        detail\n        due_at\n        all_day\n        priority\n        bucket\n        status\n        case_id\n        client_id\n        event_type\n        amount_ghs\n        completable\n        snoozed_until\n      }\n      awaiting_outcome {\n        ...CalendarEventFields\n      }\n      summary {\n        total\n        overdue\n        today\n        tomorrow\n        week\n        later\n        snoozed\n        by_kind {\n          kind\n          total\n          overdue\n        }\n      }\n    }\n  }\n": typeof types.AttentionFeedDocument,
     "\n  mutation CompleteAttentionItem($input: AttentionItemRefInput!) {\n    completeAttentionItem(input: $input)\n  }\n": typeof types.CompleteAttentionItemDocument,
@@ -120,7 +118,7 @@ type Documents = {
     "\n  mutation LinkDocumentsToCase($caseId: ID!, $documentIds: [ID!]!) {\n    linkDocumentsToCase(caseId: $caseId, documentIds: $documentIds) {\n      ...DocumentFields\n    }\n  }\n": typeof types.LinkDocumentsToCaseDocument,
     "\n  mutation RestoreDocument($id: ID!) {\n    restoreDocument(id: $id) {\n      ...DocumentFields\n    }\n  }\n": typeof types.RestoreDocumentDocument,
     "\n  mutation DeleteDocumentPermanent($id: ID!) {\n    deleteDocumentPermanent(id: $id)\n  }\n": typeof types.DeleteDocumentPermanentDocument,
-    "\n  mutation SignDocumentUpload {\n    signDocumentUpload {\n      cloud_name\n      api_key\n      timestamp\n      signature\n      folder\n      resource_type\n    }\n  }\n": typeof types.SignDocumentUploadDocument,
+    "\n  query DocumentFileUrl($id: ID!, $inline: Boolean) {\n    documentFileUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": typeof types.DocumentFileUrlDocument,
     "\n  query DocumentFolders($clientId: ID, $caseId: ID) {\n    documentFolders(clientId: $clientId, caseId: $caseId) {\n      ...DocumentFolderFields\n    }\n  }\n": typeof types.DocumentFoldersDocument,
     "\n  mutation CreateDocumentFolder($input: CreateDocumentFolderInput!) {\n    createDocumentFolder(input: $input) {\n      ...DocumentFolderFields\n    }\n  }\n": typeof types.CreateDocumentFolderDocument,
     "\n  mutation UpdateDocumentFolder($id: ID!, $input: UpdateDocumentFolderInput!) {\n    updateDocumentFolder(id: $id, input: $input) {\n      ...DocumentFolderFields\n    }\n  }\n": typeof types.UpdateDocumentFolderDocument,
@@ -141,9 +139,8 @@ type Documents = {
     "\n  mutation UpdateInvoice($id: ID!, $input: UpdateInvoiceInput!) {\n    updateInvoice(id: $id, input: $input) {\n      ...InvoiceFields\n    }\n  }\n": typeof types.UpdateInvoiceDocument,
     "\n  mutation DeleteInvoice($id: ID!) {\n    deleteInvoice(id: $id)\n  }\n": typeof types.DeleteInvoiceDocument,
     "\n  query LibraryItems($category: String) {\n    libraryItems(category: $category) {\n      ...LibraryItemFields\n    }\n  }\n": typeof types.LibraryItemsDocument,
-    "\n  query LibraryDownloadUrl($id: ID!) {\n    libraryDownloadUrl(id: $id) {\n      url\n    }\n  }\n": typeof types.LibraryDownloadUrlDocument,
+    "\n  query LibraryDownloadUrl($id: ID!, $inline: Boolean) {\n    libraryDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": typeof types.LibraryDownloadUrlDocument,
     "\n  mutation CreateLibraryItem($input: CreateLibraryItemInput!) {\n    createLibraryItem(input: $input) {\n      ...LibraryItemFields\n      archive_entry_id\n    }\n  }\n": typeof types.CreateLibraryItemDocument,
-    "\n  mutation CreateLibraryUploadTarget($category: String!, $fileName: String!) {\n    createLibraryUploadTarget(category: $category, fileName: $fileName) {\n      path\n      token\n      signed_url\n      public_url\n    }\n  }\n": typeof types.CreateLibraryUploadTargetDocument,
     "\n  mutation UpdateLibraryItem($id: ID!, $input: UpdateLibraryItemInput!) {\n    updateLibraryItem(id: $id, input: $input) {\n      ...LibraryItemFields\n    }\n  }\n": typeof types.UpdateLibraryItemDocument,
     "\n  mutation ToggleLibraryItemFavorite($id: ID!) {\n    toggleLibraryItemFavorite(id: $id) {\n      id\n      is_favorite\n    }\n  }\n": typeof types.ToggleLibraryItemFavoriteDocument,
     "\n  mutation DeleteLibraryItem($id: ID!) {\n    deleteLibraryItem(id: $id)\n  }\n": typeof types.DeleteLibraryItemDocument,
@@ -214,7 +211,7 @@ const documents: Documents = {
     "\n  mutation DeleteAiConversation($id: ID!) {\n    deleteAiConversation(id: $id)\n  }\n": types.DeleteAiConversationDocument,
     "\n  query ArchiveEntries($search: String, $documentType: String, $limit: Int) {\n    archiveEntries(search: $search, documentType: $documentType, limit: $limit) {\n      id\n      title\n      status\n      error\n      document_type\n      summary\n      court\n      suit_number\n      document_date\n      tags\n      legibility\n      completeness\n      verification_notes\n      file_name\n      file_type\n      file_size\n      page_count\n      word_count\n      case_id\n      case_title\n      uploaded_by\n      uploaded_by_name\n      source_category\n      created_at\n      processed_at\n    }\n  }\n": types.ArchiveEntriesDocument,
     "\n  query ArchiveEntry($id: ID!) {\n    archiveEntry(id: $id) {\n      id\n      title\n      status\n      error\n      document_type\n      summary\n      key_points\n      court\n      suit_number\n      document_date\n      legal_references\n      tags\n      is_legal_document\n      legibility\n      completeness\n      verification_notes\n      confidence\n      content\n      page_count\n      word_count\n      extraction_method\n      warnings\n      file_name\n      file_type\n      file_size\n      case_id\n      case_title\n      uploaded_by\n      uploaded_by_name\n      created_at\n      processed_at\n      parties {\n        name\n        role\n      }\n      key_dates {\n        date\n        description\n      }\n      amounts {\n        amount\n        description\n      }\n    }\n  }\n": types.ArchiveEntryDocument,
-    "\n  query ArchiveDownloadUrl($id: ID!) {\n    archiveDownloadUrl(id: $id) {\n      url\n    }\n  }\n": types.ArchiveDownloadUrlDocument,
+    "\n  query ArchiveDownloadUrl($id: ID!, $inline: Boolean) {\n    archiveDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": types.ArchiveDownloadUrlDocument,
     "\n  mutation ReprocessArchiveEntry($id: ID!) {\n    reprocessArchiveEntry(id: $id) {\n      id\n      status\n      error\n    }\n  }\n": types.ReprocessArchiveEntryDocument,
     "\n  mutation UpdateArchiveEntry($id: ID!, $input: UpdateArchiveEntryInput!) {\n    updateArchiveEntry(id: $id, input: $input) {\n      id\n      title\n      document_type\n      summary\n      tags\n      case_id\n      case_title\n    }\n  }\n": types.UpdateArchiveEntryDocument,
     "\n  mutation DeleteArchiveEntry($id: ID!) {\n    deleteArchiveEntry(id: $id)\n  }\n": types.DeleteArchiveEntryDocument,
@@ -223,9 +220,7 @@ const documents: Documents = {
     "\n  query CaseAssignments($case_id: ID!) {\n    caseAssignments(case_id: $case_id) {\n      id\n      case_id\n      member_id\n      assignment_role\n      name\n      professional_title\n      avatar_url\n    }\n  }\n": types.CaseAssignmentsDocument,
     "\n  mutation SetCaseAssignments($input: SetCaseAssignmentsInput!) {\n    setCaseAssignments(input: $input) {\n      id\n      case_id\n      member_id\n      assignment_role\n      name\n      professional_title\n      avatar_url\n    }\n  }\n": types.SetCaseAssignmentsDocument,
     "\n  query Attachments($entity_type: String!, $entity_id: ID!) {\n    attachments(entity_type: $entity_type, entity_id: $entity_id) {\n      ...AttachmentFields\n    }\n  }\n": types.AttachmentsDocument,
-    "\n  query AttachmentDownloadUrl($id: ID!) {\n    attachmentDownloadUrl(id: $id) {\n      url\n    }\n  }\n": types.AttachmentDownloadUrlDocument,
-    "\n  mutation CreateAttachmentUploadUrl($input: CreateAttachmentUploadUrlInput!) {\n    createAttachmentUploadUrl(input: $input) {\n      path\n      token\n      signed_url\n    }\n  }\n": types.CreateAttachmentUploadUrlDocument,
-    "\n  mutation CreateAttachment($input: CreateAttachmentInput!) {\n    createAttachment(input: $input) {\n      ...AttachmentFields\n    }\n  }\n": types.CreateAttachmentDocument,
+    "\n  query AttachmentDownloadUrl($id: ID!, $inline: Boolean) {\n    attachmentDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": types.AttachmentDownloadUrlDocument,
     "\n  mutation DeleteAttachment($id: ID!) {\n    deleteAttachment(id: $id)\n  }\n": types.DeleteAttachmentDocument,
     "\n  query AttentionFeed($input: AttentionFeedInput) {\n    attentionFeed(input: $input) {\n      horizon_days\n      generated_at\n      items {\n        key\n        id\n        kind\n        title\n        context\n        detail\n        due_at\n        all_day\n        priority\n        bucket\n        status\n        case_id\n        client_id\n        event_type\n        amount_ghs\n        completable\n        snoozed_until\n      }\n      awaiting_outcome {\n        ...CalendarEventFields\n      }\n      summary {\n        total\n        overdue\n        today\n        tomorrow\n        week\n        later\n        snoozed\n        by_kind {\n          kind\n          total\n          overdue\n        }\n      }\n    }\n  }\n": types.AttentionFeedDocument,
     "\n  mutation CompleteAttentionItem($input: AttentionItemRefInput!) {\n    completeAttentionItem(input: $input)\n  }\n": types.CompleteAttentionItemDocument,
@@ -288,7 +283,7 @@ const documents: Documents = {
     "\n  mutation LinkDocumentsToCase($caseId: ID!, $documentIds: [ID!]!) {\n    linkDocumentsToCase(caseId: $caseId, documentIds: $documentIds) {\n      ...DocumentFields\n    }\n  }\n": types.LinkDocumentsToCaseDocument,
     "\n  mutation RestoreDocument($id: ID!) {\n    restoreDocument(id: $id) {\n      ...DocumentFields\n    }\n  }\n": types.RestoreDocumentDocument,
     "\n  mutation DeleteDocumentPermanent($id: ID!) {\n    deleteDocumentPermanent(id: $id)\n  }\n": types.DeleteDocumentPermanentDocument,
-    "\n  mutation SignDocumentUpload {\n    signDocumentUpload {\n      cloud_name\n      api_key\n      timestamp\n      signature\n      folder\n      resource_type\n    }\n  }\n": types.SignDocumentUploadDocument,
+    "\n  query DocumentFileUrl($id: ID!, $inline: Boolean) {\n    documentFileUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": types.DocumentFileUrlDocument,
     "\n  query DocumentFolders($clientId: ID, $caseId: ID) {\n    documentFolders(clientId: $clientId, caseId: $caseId) {\n      ...DocumentFolderFields\n    }\n  }\n": types.DocumentFoldersDocument,
     "\n  mutation CreateDocumentFolder($input: CreateDocumentFolderInput!) {\n    createDocumentFolder(input: $input) {\n      ...DocumentFolderFields\n    }\n  }\n": types.CreateDocumentFolderDocument,
     "\n  mutation UpdateDocumentFolder($id: ID!, $input: UpdateDocumentFolderInput!) {\n    updateDocumentFolder(id: $id, input: $input) {\n      ...DocumentFolderFields\n    }\n  }\n": types.UpdateDocumentFolderDocument,
@@ -309,9 +304,8 @@ const documents: Documents = {
     "\n  mutation UpdateInvoice($id: ID!, $input: UpdateInvoiceInput!) {\n    updateInvoice(id: $id, input: $input) {\n      ...InvoiceFields\n    }\n  }\n": types.UpdateInvoiceDocument,
     "\n  mutation DeleteInvoice($id: ID!) {\n    deleteInvoice(id: $id)\n  }\n": types.DeleteInvoiceDocument,
     "\n  query LibraryItems($category: String) {\n    libraryItems(category: $category) {\n      ...LibraryItemFields\n    }\n  }\n": types.LibraryItemsDocument,
-    "\n  query LibraryDownloadUrl($id: ID!) {\n    libraryDownloadUrl(id: $id) {\n      url\n    }\n  }\n": types.LibraryDownloadUrlDocument,
+    "\n  query LibraryDownloadUrl($id: ID!, $inline: Boolean) {\n    libraryDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n": types.LibraryDownloadUrlDocument,
     "\n  mutation CreateLibraryItem($input: CreateLibraryItemInput!) {\n    createLibraryItem(input: $input) {\n      ...LibraryItemFields\n      archive_entry_id\n    }\n  }\n": types.CreateLibraryItemDocument,
-    "\n  mutation CreateLibraryUploadTarget($category: String!, $fileName: String!) {\n    createLibraryUploadTarget(category: $category, fileName: $fileName) {\n      path\n      token\n      signed_url\n      public_url\n    }\n  }\n": types.CreateLibraryUploadTargetDocument,
     "\n  mutation UpdateLibraryItem($id: ID!, $input: UpdateLibraryItemInput!) {\n    updateLibraryItem(id: $id, input: $input) {\n      ...LibraryItemFields\n    }\n  }\n": types.UpdateLibraryItemDocument,
     "\n  mutation ToggleLibraryItemFavorite($id: ID!) {\n    toggleLibraryItemFavorite(id: $id) {\n      id\n      is_favorite\n    }\n  }\n": types.ToggleLibraryItemFavoriteDocument,
     "\n  mutation DeleteLibraryItem($id: ID!) {\n    deleteLibraryItem(id: $id)\n  }\n": types.DeleteLibraryItemDocument,
@@ -495,7 +489,7 @@ export function graphql(source: "\n  query ArchiveEntry($id: ID!) {\n    archive
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query ArchiveDownloadUrl($id: ID!) {\n    archiveDownloadUrl(id: $id) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query ArchiveDownloadUrl($id: ID!) {\n    archiveDownloadUrl(id: $id) {\n      url\n    }\n  }\n"];
+export function graphql(source: "\n  query ArchiveDownloadUrl($id: ID!, $inline: Boolean) {\n    archiveDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query ArchiveDownloadUrl($id: ID!, $inline: Boolean) {\n    archiveDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -531,15 +525,7 @@ export function graphql(source: "\n  query Attachments($entity_type: String!, $e
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query AttachmentDownloadUrl($id: ID!) {\n    attachmentDownloadUrl(id: $id) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query AttachmentDownloadUrl($id: ID!) {\n    attachmentDownloadUrl(id: $id) {\n      url\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation CreateAttachmentUploadUrl($input: CreateAttachmentUploadUrlInput!) {\n    createAttachmentUploadUrl(input: $input) {\n      path\n      token\n      signed_url\n    }\n  }\n"): (typeof documents)["\n  mutation CreateAttachmentUploadUrl($input: CreateAttachmentUploadUrlInput!) {\n    createAttachmentUploadUrl(input: $input) {\n      path\n      token\n      signed_url\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation CreateAttachment($input: CreateAttachmentInput!) {\n    createAttachment(input: $input) {\n      ...AttachmentFields\n    }\n  }\n"): (typeof documents)["\n  mutation CreateAttachment($input: CreateAttachmentInput!) {\n    createAttachment(input: $input) {\n      ...AttachmentFields\n    }\n  }\n"];
+export function graphql(source: "\n  query AttachmentDownloadUrl($id: ID!, $inline: Boolean) {\n    attachmentDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query AttachmentDownloadUrl($id: ID!, $inline: Boolean) {\n    attachmentDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -791,7 +777,7 @@ export function graphql(source: "\n  mutation DeleteDocumentPermanent($id: ID!) 
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  mutation SignDocumentUpload {\n    signDocumentUpload {\n      cloud_name\n      api_key\n      timestamp\n      signature\n      folder\n      resource_type\n    }\n  }\n"): (typeof documents)["\n  mutation SignDocumentUpload {\n    signDocumentUpload {\n      cloud_name\n      api_key\n      timestamp\n      signature\n      folder\n      resource_type\n    }\n  }\n"];
+export function graphql(source: "\n  query DocumentFileUrl($id: ID!, $inline: Boolean) {\n    documentFileUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query DocumentFileUrl($id: ID!, $inline: Boolean) {\n    documentFileUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
@@ -875,15 +861,11 @@ export function graphql(source: "\n  query LibraryItems($category: String) {\n  
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query LibraryDownloadUrl($id: ID!) {\n    libraryDownloadUrl(id: $id) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query LibraryDownloadUrl($id: ID!) {\n    libraryDownloadUrl(id: $id) {\n      url\n    }\n  }\n"];
+export function graphql(source: "\n  query LibraryDownloadUrl($id: ID!, $inline: Boolean) {\n    libraryDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"): (typeof documents)["\n  query LibraryDownloadUrl($id: ID!, $inline: Boolean) {\n    libraryDownloadUrl(id: $id, inline: $inline) {\n      url\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateLibraryItem($input: CreateLibraryItemInput!) {\n    createLibraryItem(input: $input) {\n      ...LibraryItemFields\n      archive_entry_id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateLibraryItem($input: CreateLibraryItemInput!) {\n    createLibraryItem(input: $input) {\n      ...LibraryItemFields\n      archive_entry_id\n    }\n  }\n"];
-/**
- * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
- */
-export function graphql(source: "\n  mutation CreateLibraryUploadTarget($category: String!, $fileName: String!) {\n    createLibraryUploadTarget(category: $category, fileName: $fileName) {\n      path\n      token\n      signed_url\n      public_url\n    }\n  }\n"): (typeof documents)["\n  mutation CreateLibraryUploadTarget($category: String!, $fileName: String!) {\n    createLibraryUploadTarget(category: $category, fileName: $fileName) {\n      path\n      token\n      signed_url\n      public_url\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

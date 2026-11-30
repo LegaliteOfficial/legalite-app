@@ -2,14 +2,14 @@ import { useMutation, useQuery, useLazyQuery } from '@apollo/client/react'
 import { useState } from 'react'
 import {
   CreateLibraryItemMutationDoc,
-  CreateLibraryUploadTargetMutationDoc,
   DeleteLibraryItemMutationDoc,
   LibraryDownloadUrlQueryDoc,
   LibraryItemsQueryDoc,
   ToggleLibraryItemFavoriteMutationDoc,
   UpdateLibraryItemMutationDoc,
 } from '@/lib/graphql/library'
-import { uploadToSignedUrl } from '@/lib/storage-upload'
+import { apiUrl } from '@/lib/api-url'
+import { uploadFile } from '@/lib/file-upload'
 
 export interface LibraryItem {
   id: string
@@ -132,22 +132,19 @@ export function useDownloadLibraryItem() {
   return {
     isPending: state.loading,
     error: state.error,
-    mutateAsync: async (id: string) => {
-      const res = await exec({ variables: { id } })
+    mutateAsync: async (id: string, opts: { inline?: boolean } = {}) => {
+      const res = await exec({ variables: { id, inline: opts.inline ?? false } })
       const url = res.data?.libraryDownloadUrl.url
       if (!url) throw new Error('No download URL returned')
-      return url
+      return apiUrl(url)
     },
   }
 }
 
-// Library file upload. The backend issues a one-time signed upload URL
-// (service role) and the browser streams the bytes straight to Storage.
-// Password logins have no Supabase session, so the old anonymous upload
-// into the bucket was refused by Storage; the signed URL needs no session.
-// No Supabase client or anon key is involved in the browser.
+// Library file upload. The API encrypts the file and stores it in the
+// private library bucket; `file_url` is a storage reference for
+// createLibraryItem, not a link. Downloads use useDownloadLibraryItem.
 export function useUploadLibraryFile() {
-  const [createTarget] = useMutation(CreateLibraryUploadTargetMutationDoc)
   const [isPending, setIsPending] = useState(false)
 
   return {
@@ -160,17 +157,16 @@ export function useUploadLibraryFile() {
       }
       setIsPending(true)
       try {
-        const res = await createTarget({ variables: { category, fileName: file.name } })
-        const target = res.data?.createLibraryUploadTarget
-        if (!target) throw new Error('Could not start the upload. Please try again.')
-
-        await uploadToSignedUrl(target.signed_url, file)
-
+        const stored = await uploadFile<{
+          file_url: string
+          file_type: string | null
+          file_size: number
+        }>('library', file, { category })
         return {
-          file_url: target.public_url,
+          file_url: stored.file_url,
           file_name: file.name,
-          file_type: file.type || null,
-          file_size: file.size,
+          file_type: stored.file_type ?? (file.type || null),
+          file_size: stored.file_size,
         }
       } finally {
         setIsPending(false)

@@ -150,7 +150,7 @@ export function AttachmentsPanel({
         onOpenChange={(open) => {
           if (!open) setPreviewing(null)
         }}
-        getUrl={download.getUrl}
+        getUrl={(id) => download.getUrl(id, { inline: true })}
         onDownload={(a) => void handleDownload(a)}
       />
     </section>

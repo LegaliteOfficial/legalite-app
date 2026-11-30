@@ -15,8 +15,8 @@ export const LibraryItemsQueryDoc = graphql(/* GraphQL */ `
 `)
 
 export const LibraryDownloadUrlQueryDoc = graphql(/* GraphQL */ `
-  query LibraryDownloadUrl($id: ID!) {
-    libraryDownloadUrl(id: $id) {
+  query LibraryDownloadUrl($id: ID!, $inline: Boolean) {
+    libraryDownloadUrl(id: $id, inline: $inline) {
       url
     }
   }
@@ -32,17 +32,6 @@ export const CreateLibraryItemMutationDoc = graphql(/* GraphQL */ `
 `)
 
 /** One-time signed URL the browser streams a library file to. */
-export const CreateLibraryUploadTargetMutationDoc = graphql(/* GraphQL */ `
-  mutation CreateLibraryUploadTarget($category: String!, $fileName: String!) {
-    createLibraryUploadTarget(category: $category, fileName: $fileName) {
-      path
-      token
-      signed_url
-      public_url
-    }
-  }
-`)
-
 export const UpdateLibraryItemMutationDoc = graphql(/* GraphQL */ `
   mutation UpdateLibraryItem($id: ID!, $input: UpdateLibraryItemInput!) {
     updateLibraryItem(id: $id, input: $input) {
